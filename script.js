@@ -10,12 +10,55 @@ function addMessage(text, isUser) {
   chat.scrollTop = chat.scrollHeight;
 }
 
-sendBtn.addEventListener("click", () => {
+let apiKey = localStorage.getItem("jarvis_api_key");
+if (!apiKey) {
+  addMessage("J.A.R.V.I.S: Please paste your Gemini API Key below and press SEND to activate.", false);
+} else {
+  addMessage("J.A.R.V.I.S: AI Brain Online. How can I help you, Jani?", false);
+}
+
+async function askGemini(prompt) {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: "You are J.A.R.V.I.S, a helpful AI assistant for Jani. Reply concisely: " + prompt }] }]
+        })
+      }
+    );
+    const data = await res.json();
+    if (data.error) {
+      localStorage.removeItem("jarvis_api_key");
+      apiKey = null;
+      return "Error: " + data.error.message + ". Please paste a valid API Key.";
+    }
+    return data.candidates[0].content.parts[0].text;
+  } catch (e) {
+    return "Network Error. Please check your connection.";
+  }
+}
+
+sendBtn.addEventListener("click", async () => {
   const text = msgInput.value.trim();
   if (!text) return;
-  addMessage("YOU: " + text, true);
   msgInput.value = "";
-  setTimeout(() => {
-    addMessage("J.A.R.V.I.S: Online and ready, Jani.", false);
-  }, 400);
+
+  if (!apiKey) {
+    if (text.startsWith("AIza")) {
+      localStorage.setItem("jarvis_api_key", text);
+      apiKey = text;
+      addMessage("J.A.R.V.I.S: API Key saved securely! Ask me anything now, Jani.", false);
+    } else {
+      addMessage("J.A.R.V.I.S: Invalid key. Key must start with 'AIza'. Try again.", false);
+    }
+    return;
+  }
+
+  addMessage("YOU: " + text, true);
+  addMessage("J.A.R.V.I.S: Thinking...", false);
+  const reply = await askGemini(text);
+  chat.lastChild.textContent = "J.A.R.V.I.S: " + reply;
 });

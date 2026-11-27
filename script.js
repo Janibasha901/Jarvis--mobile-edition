@@ -17,6 +17,16 @@ if (!apiKey) {
   addMessage("J.A.R.V.I.S: AI Brain Online. How can I help you, Jani?", false);
 }
 
+// Text-to-Speech: J.A.R.V.I.S మాట్లాడటానికి
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+  window.speechSynthesis.speak(utterance);
+}
+
 async function askGemini(prompt) {
   try {
     const res = await fetch(
@@ -53,9 +63,13 @@ sendBtn.addEventListener("click", async () => {
     if (text.startsWith("AIza") || text.startsWith("AQ.")) {
       localStorage.setItem("jarvis_api_key", text);
       apiKey = text;
-      addMessage("J.A.R.V.I.S: API Key saved securely! Ask me anything now, Jani.", false);
+      const msg = "J.A.R.V.I.S: API Key saved securely! Ask me anything now, Jani.";
+      addMessage(msg, false);
+      speak(msg);
     } else {
-      addMessage("J.A.R.V.I.S: Invalid key. Key must start with 'AQ.' or 'AIza'. Try again.", false);
+      const msg = "J.A.R.V.I.S: Invalid key. Key must start with 'AQ.' or 'AIza'. Try again.";
+      addMessage(msg, false);
+      speak(msg);
     }
     return;
   }
@@ -63,5 +77,7 @@ sendBtn.addEventListener("click", async () => {
   addMessage("YOU: " + text, true);
   addMessage("J.A.R.V.I.S: Thinking...", false);
   const reply = await askGemini(text);
-  chat.lastChild.textContent = "J.A.R.V.I.S: " + reply;
+  const fullReply = "J.A.R.V.I.S: " + reply;
+  chat.lastChild.textContent = fullReply;
+  speak(reply);
 });

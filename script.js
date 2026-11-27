@@ -20,10 +20,13 @@ if (!apiKey) {
 async function askGemini(prompt) {
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-goog-api-key": apiKey
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: "You are J.A.R.V.I.S, a helpful AI assistant for Jani. Reply concisely: " + prompt }] }]
         })
@@ -47,12 +50,12 @@ sendBtn.addEventListener("click", async () => {
   msgInput.value = "";
 
   if (!apiKey) {
-    if (text.startsWith("AIza")) {
+    if (text.startsWith("AIza") || text.startsWith("AQ.")) {
       localStorage.setItem("jarvis_api_key", text);
       apiKey = text;
       addMessage("J.A.R.V.I.S: API Key saved securely! Ask me anything now, Jani.", false);
     } else {
-      addMessage("J.A.R.V.I.S: Invalid key. Key must start with 'AIza'. Try again.", false);
+      addMessage("J.A.R.V.I.S: Invalid key. Key must start with 'AQ.' or 'AIza'. Try again.", false);
     }
     return;
   }
